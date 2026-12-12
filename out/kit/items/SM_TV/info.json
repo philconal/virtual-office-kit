@@ -11,11 +11,11 @@
   "z": 0.037
  },
  "front": "+Z",
- "tris": 120,
+ "tris": 110,
  "glb_kb": 4,
  "materials": [
   "MI_BlackPlastic",
-  "MI_Screen"
+  "SM_TV_Screen"
  ],
  "used_in_layout": 1,
  "source": "blender/build_office.py",

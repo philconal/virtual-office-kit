@@ -539,7 +539,23 @@ def build_tv(col):
     """Wall-mounted 65" screen; origin at the wall, centre height."""
     r = root(col)
     box("Body", (1.45, 0.035, 0.84), (0, -0.02, 0), M["plastic"], r, bevel=0.003)
-    box("Screen", (1.42, 0.002, 0.81), (0, -0.0385, 0), M["screen"], r, bevel=0)
+    # Màn hình là một quad riêng (node, mesh và vật liệu đều tên SM_TV_Screen) để web tìm theo tên rồi gắn
+    # canvas texture lúc chạy. UV phủ đúng 0..1 trên mặt nhìn thấy, u trái→phải, v dưới→trên (Blender; glTF lật
+    # thành v trên→dưới): texture với flipY=false như quy ước GLTFLoader lên đúng chiều, không bị soi gương.
+    # Không dùng box(): uv_box tính UV theo mét, texture sẽ lệch và lặp.
+    w, h, y = 1.42, 0.81, -0.0395
+    bm = bmesh.new()
+    corners = ((-w / 2, -h / 2, 0, 0), (w / 2, -h / 2, 1, 0), (w / 2, h / 2, 1, 1), (-w / 2, h / 2, 0, 1))
+    f = bm.faces.new([bm.verts.new((x, y, z)) for x, z, _, _ in corners])  # ngược chiều kim đồng hồ nhìn từ -Y: pháp tuyến ra trước
+    uv = bm.loops.layers.uv.verify()
+    for loop, (_, _, u, v) in zip(f.loops, corners):
+        loop[uv].uv = (u, v)
+    me = bpy.data.meshes.new("SM_TV_Screen")
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("SM_TV_Screen", me)
+    active_col().objects.link(o)
+    finish(o, "SM_TV_Screen", M["tv_screen"], r, bevel=0)
 
 
 def build_sideboard(col):
@@ -1087,6 +1103,8 @@ def main():
         chair_mesh=material("MI_ChairMesh", (0.03, 0.03, 0.034), rough=0.75, sheen=0.2),
         chrome=material("MI_Chrome", (0.8, 0.8, 0.8), rough=0.15, metal=1.0),
         screen=material("MI_Screen", (0.005, 0.006, 0.01), rough=0.08),
+        # cùng màu MI_Screen (tắt) nhưng riêng của TV: web thay map/emissive của nó mà màn hình máy tính không đổi theo
+        tv_screen=material("SM_TV_Screen", (0.005, 0.006, 0.01), rough=0.08),
         white=material("MI_WhiteMatte", (0.82, 0.82, 0.8), rough=0.4),
         notebook=material("MI_Notebook", (0.1, 0.1, 0.11), rough=0.6),
         paper=material("MI_Paper", (0.85, 0.84, 0.8), rough=0.7),
