@@ -1,6 +1,6 @@
 """Package the office kit for the AI-agent 3D office web app. Run after build_office.py:
 
-    blender -b blender/out/office.blend -P blender/package_kit.py
+    blender -b out/office.blend -P package_kit.py
 
 For every item in out/kit/items/<id>/ (the .glb comes from build_office.py, the optional .ktx2.glb from
 compress_kit.sh, so run that first) this adds <id>.blend (textures

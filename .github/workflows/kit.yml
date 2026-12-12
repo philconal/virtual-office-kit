@@ -1,10 +1,6 @@
 name: kit
 
-on:
-  push:
-    paths: [blender/**, .github/workflows/kit.yml]
-  pull_request:
-    paths: [blender/**, .github/workflows/kit.yml]
+on: [push, pull_request]
 
 jobs:
   # không chạy Blender trên CI: out/kit đã commit sẵn, chỉ kiểm hợp đồng với web rồi đóng gói
@@ -16,7 +12,7 @@ jobs:
         shell: python
         run: |
           import json, pathlib
-          kit = pathlib.Path("blender/out/kit")
+          kit = pathlib.Path("out/kit")
           json.loads((kit / "manifest.json").read_text())
           layout = json.loads((kit / "layout.json").read_text())
           props = {i["prop"] for i in layout["instances"]} | {layout["shell"], "CH_Agent", "CH_Robot"}
@@ -40,7 +36,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v7
         with:
-          context: blender
+          context: .
           push: true
           tags: |
             ghcr.io/philconal/virtual-office-kit:${{ github.sha }}
@@ -49,7 +45,8 @@ jobs:
   deploy:
     needs: image
     if: github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
-    uses: ./.github/workflows/deploy.yml
+    # deploy.yml của repo hạ tầng SSH vào VPS chạy deploy.sh; secrets deploy đặt ở environment production của repo này
+    uses: philconal/virtual-office/.github/workflows/deploy.yml@main
     with:
       service: kit
     secrets: inherit

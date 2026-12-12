@@ -1,8 +1,8 @@
 """Build the office (shell + furniture) with bpy, export web GLBs + layout.json and render a preview.
 
-    python3 blender/fetch_assets.py                                   # once
-    blender -b -P blender/build_office.py                             # -> blender/out/
-    blender -b blender/out/office.blend -P blender/package_kit.py     # thumbnails, .blend, catalog
+    python3 fetch_assets.py                          # once
+    blender -b -P build_office.py                    # -> out/
+    blender -b out/office.blend -P package_kit.py    # thumbnails, .blend, catalog
 
 Units: metres, Z up (glTF export converts to Y up). Each prop is built once at the origin, with its
 origin where it touches the floor (wall-mounted: its back) and its front facing -Y, then placed as

@@ -1,6 +1,6 @@
-"""Download the CC0 Poly Haven assets the office props use into blender/assets/ (gitignored).
+"""Download the CC0 Poly Haven assets the office props use into assets/ (gitignored).
 
-    python3 blender/fetch_assets.py
+    python3 fetch_assets.py
 """
 import json
 import os
