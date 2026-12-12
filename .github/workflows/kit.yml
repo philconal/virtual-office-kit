@@ -3,7 +3,8 @@ name: kit
 on: [push, pull_request]
 
 jobs:
-  # không chạy Blender trên CI: out/kit đã commit sẵn, chỉ kiểm hợp đồng với web rồi đóng gói
+  # không chạy Blender trên CI: out/kit đã commit sẵn, chỉ kiểm hợp đồng với web rồi đóng gói.
+  # Kit không tự deploy: image chỉ là artifact, backend chép /srv/kit vào image của nó ở lần build kế tiếp
   test:
     runs-on: ubuntu-latest
     steps:
@@ -39,16 +40,6 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/philconal/virtual-office-kit:${{ github.sha }}
-            ghcr.io/philconal/virtual-office-kit:latest
+            ghcr.io/philconal/vo-kit:${{ github.sha }}
+            ghcr.io/philconal/vo-kit:latest
 
-  deploy:
-    needs: image
-    if: github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
-    # deploy.yml của repo hạ tầng SSH vào VPS chạy deploy.sh; secrets deploy là repository secrets truyền theo tên (đặt ở environment cũng được)
-    uses: philconal/virtual-office/.github/workflows/deploy.yml@main
-    with:
-      service: kit
-    secrets:
-      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}

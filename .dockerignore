@@ -1,5 +1,4 @@
 *
-!Caddyfile
 !out/kit
 **/*.blend
 **/*.blend1

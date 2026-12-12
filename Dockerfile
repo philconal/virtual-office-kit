@@ -1,3 +1,3 @@
-FROM caddy:2
-COPY Caddyfile /etc/caddy/Caddyfile
-COPY out/kit /srv
+# artifact only, never run: virtual-office-backend copies /srv/kit into its image and serves it under /kit
+FROM scratch
+COPY out/kit /srv/kit

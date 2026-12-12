@@ -2,8 +2,9 @@
 
 [![kit](https://github.com/philconal/virtual-office-kit/actions/workflows/kit.yml/badge.svg)](https://github.com/philconal/virtual-office-kit/actions/workflows/kit.yml)
 
-The 3D office kit (Blender + Python) of [Virtual Office](https://github.com/philconal/virtual-office): props, layout and
-agent avatars as web GLBs. Repo map, dev setup and deploy: see that repo.
+The 3D office kit (Blender + Python) of Virtual Office: props, layout and agent avatars as web GLBs. The other repos:
+[virtual-office-backend](https://github.com/philconal/virtual-office-backend) (API, worker, deploy docs) and
+[virtual-office-web](https://github.com/philconal/virtual-office-web) (browser app).
 
 Requires Blender 5.x (`brew install --cask blender`).
 
@@ -15,8 +16,10 @@ blender -b -P build_office.py                    # build office, export web GLBs
 blender -b out/office.blend -P package_kit.py    # thumbnails, per-item .blend, catalog
 ```
 
-Output in `out/kit/`, served as-is under `/kit/`: in production by this repo's image (`Dockerfile`, Caddy on :80), in dev by
-the web app's Vite server from this clone ([virtual-office-web](https://github.com/philconal/virtual-office-web), `KIT_DIR`). The web app reads it from `VITE_KIT_URL`, default `/kit`. The web app depends on the
+Output in `out/kit/`, served as-is under `/kit/`: in production by the backend (its image copies `/srv/kit` from
+`ghcr.io/philconal/vo-kit` and serves it from the API host), in dev by the web app's Vite server from this clone
+([virtual-office-web](https://github.com/philconal/virtual-office-web), `KIT_DIR`). The web app reads it from `VITE_KIT_URL`,
+default `<VITE_API_URL>/kit`, else `/kit`. The web app depends on the
 `layout.json`/`manifest.json` schema and the prop ids (`CH_Agent`, `CH_Robot`, seat ids): only add to them, never rename
 or remove; a breaking change takes two deploys (kit adds the new field, web switches, then kit drops the old one). The web repo's CI checks out this repo's `main` to test its path-finding against the real
 `layout.json`/`manifest.json`.
@@ -76,8 +79,9 @@ export function Agent({ seatId, clip }: { seatId: string; clip: "Idle" | "Sit_Id
 ## CI
 
 `kit.yml`: no Blender on CI (`out/kit` is committed); checks that `manifest.json` parses and every prop in `layout.json`
-has its `.glb`. On `main` it pushes `ghcr.io/philconal/virtual-office-kit:<sha>` and `latest`, then deploys only `kit`
-through the infra repo's `deploy.yml` (`deploy/deploy.sh kit <sha>` on the VPS).
+has its `.glb`. On `main` it pushes `ghcr.io/philconal/vo-kit:<sha>` and `latest`: a `FROM scratch` image holding only
+`/srv/kit`. The kit has no deploy of its own: a kit change reaches production on the next backend deploy (any push to
+the backend's `backend/`, or run its `backend` workflow by hand: Actions → backend → Run workflow on `main`).
 
 ## Licenses
 
