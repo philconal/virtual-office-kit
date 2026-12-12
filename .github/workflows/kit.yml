@@ -19,6 +19,7 @@ jobs:
           props = {i["prop"] for i in layout["instances"]} | {layout["shell"], "CH_Agent", "CH_Robot"}
           missing = sorted(p for p in props if not (kit / "items" / p / f"{p}.glb").is_file())
           assert not missing, f"missing .glb: {missing}"
+          assert (kit / "env" / "lebombo_1k.hdr").is_file(), "missing env/lebombo_1k.hdr (web environment lighting)"
           print(f"{len(props)} props ok")
 
   image:

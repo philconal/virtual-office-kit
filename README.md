@@ -27,6 +27,8 @@ or remove; a breaking change takes two deploys (kit adds the new field, web swit
 - `items/<id>/<id>.blend`: the same prop alone, textures packed, to edit in Blender.
 - `items/<id>/thumbnail.png`, `items/<id>/info.json`: size (m), tris, materials, front side, source, license.
 - `manifest.json`: every item's info; `catalog.html`: open it to browse the kit; `preview.png`: the full office.
+- `env/lebombo_1k.hdr`: the web app's environment lighting (Poly Haven "Lebombo" 1k, CC0, the same file as drei's
+  `apartment` preset, copied from pmndrs/drei-assets so the web CSP needs no third-party host). Not built by Blender.
 - `layout.json` (three.js Y-up, metres, radians):
   - `instances`: `{prop, position, rotationY}` for every placed prop, plus `shell`: the room GLB.
   - `seats`: `{id, zone, instance, position, rotationY}`: the avatar transform for sitting there: feet on the floor under the seat centre, ready for the `Sit_*` clips.
