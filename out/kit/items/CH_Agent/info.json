@@ -15,10 +15,11 @@
  "animations": [
   "Idle",
   "Sit_Idle",
-  "Sit_Typing"
+  "Sit_Typing",
+  "Walk"
  ],
  "skeleton": "Unreal mannequin (65 bones)",
- "glb_kb": 1070,
+ "glb_kb": 1113,
  "materials": [
   "MI_Eyes",
   "MI_Hair_1",

@@ -19,10 +19,11 @@
    "animations": [
     "Idle",
     "Sit_Idle",
-    "Sit_Typing"
+    "Sit_Typing",
+    "Walk"
    ],
    "skeleton": "Unreal mannequin (65 bones)",
-   "glb_kb": 1070,
+   "glb_kb": 1113,
    "materials": [
     "MI_Eyes",
     "MI_Hair_1",
@@ -53,10 +54,11 @@
    "animations": [
     "Idle",
     "Sit_Idle",
-    "Sit_Typing"
+    "Sit_Typing",
+    "Walk"
    ],
    "skeleton": "Unreal mannequin (65 bones)",
-   "glb_kb": 324,
+   "glb_kb": 367,
    "materials": [
     "MI_RobotGrey",
     "MI_RobotScreen",

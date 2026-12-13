@@ -722,7 +722,14 @@ def pose_agent(arm, clip, t):
     for pb in arm.pose.bones:
         pb.matrix_basis = Matrix()
     breathe = math.sin(2 * math.pi * t)
-    seated = clip.startswith("Sit")
+    seated, walk = clip.startswith("Sit"), clip == "Walk"
+    if walk:  # hips lowest with both feet down (t = 0, 0.5), highest over the standing foot; slight forward lean
+        bpy.context.view_layer.update()
+        pb = arm.pose.bones["pelvis"]
+        m = pb.matrix.copy()
+        m.translation.z += -0.045 + 0.025 * (1 - math.cos(4 * math.pi * t)) / 2
+        pb.matrix = m
+        turn_bone(arm, "spine_01", (1, 0, 0), 4)
     if seated:  # hips onto the seat, a little behind its centre
         bpy.context.view_layer.update()
         pb = arm.pose.bones["pelvis"]
@@ -737,6 +744,9 @@ def pose_agent(arm, clip, t):
     for s, side in ((1, "l"), (-1, "r")):
         if seated:
             reach(arm, f"thigh_{side}", f"calf_{side}", (s * 0.15, -0.42, 0.086), (0, -1, 1))
+        elif walk:
+            reach(arm, f"thigh_{side}", f"calf_{side}", (s * 0.11, 0.07 - stride(t, s)[0], 0.086 + stride(t, s)[1]),
+                  (0, -1, 0))
         else:
             reach(arm, f"thigh_{side}", f"calf_{side}", (s * 0.12, 0.07, 0.086), (0, -1, 0))
         for bone in (f"foot_{side}", f"ball_{side}"):  # feet flat on the floor
@@ -748,13 +758,28 @@ def pose_agent(arm, clip, t):
         elif clip == "Sit_Idle":  # hands resting on the thighs
             reach(arm, f"upperarm_{side}", f"lowerarm_{side}", (s * 0.15, -0.2, 0.69), (s, 0.4, -1))
             point_bone(arm, f"hand_{side}", (s * -0.15, -1, -0.35))
+        elif walk:  # arms swing against the leg of their side, the hand rising a little on its arc
+            fa = -0.45 * stride(t, s)[0]
+            reach(arm, f"upperarm_{side}", f"lowerarm_{side}", (s * 0.25, -fa, 0.93 + fa * fa), (s * 0.3, 1, 0))
+            point_bone(arm, f"hand_{side}", (s * 0.1, -0.15 - fa, -1))
         else:  # standing, arms relaxed
             reach(arm, f"upperarm_{side}", f"lowerarm_{side}",
                   (s * 0.25, 0.0, 0.975 + 0.004 * breathe), (s * 0.3, 1, 0))
             point_bone(arm, f"hand_{side}", (s * 0.1, -0.15, -1))
 
 
-CLIPS = {"Idle": 96, "Sit_Idle": 96, "Sit_Typing": 48}  # frames at 24 fps
+def stride(t, s, a=0.25, lift=0.07):
+    """Walk: (forward offset, lift) of one ankle; the right leg is half a cycle behind the left. The foot slides
+    back on the floor at a steady speed for half the cycle (so it does not skate), then swings forward in the air."""
+    p = (t + (0 if s > 0 else 0.5)) % 1
+    if p < 0.5:
+        return a * (1 - 4 * p), 0.0
+    u = 2 * p - 1
+    return -a * math.cos(math.pi * u), lift * math.sin(math.pi * u)
+
+
+# frames at 24 fps. Walk: the planted foot slides 2 * 0.25 m in 10 frames = 1.2 m/s, the web's WALK_SPEED.
+CLIPS = {"Idle": 96, "Sit_Idle": 96, "Sit_Typing": 48, "Walk": 20}
 
 
 def animate(arm):
@@ -763,7 +788,7 @@ def animate(arm):
         act = bpy.data.actions.new(clip)
         act.use_fake_user = True
         arm.animation_data.action = act
-        for f in range(0, frames + 1, 4):
+        for f in range(0, frames + 1, 2 if clip == "Walk" else 4):  # a step lasts 10 frames: key it finer
             pose_agent(arm, clip, f / frames)
             for pb in arm.pose.bones:
                 pb.keyframe_insert("location", frame=f + 1)
@@ -819,7 +844,7 @@ def build_agent(col):
 def import_walk_clips(arm):
     """Walk and Run from the Universal Animation Library (same bone names), kept in place; skipped when it is absent."""
     if not os.path.isdir(UAL):
-        print(f"!! no animation library at {UAL}: skipping Walk/Run (agents glide)")
+        print(f"!! no animation library at {UAL}: keeping the built-in Walk, no Run")
         return
     path = next((os.path.join(d, f) for d, _, fs in os.walk(UAL) for f in sorted(fs) if f.lower().endswith((".glb", ".gltf"))), None)
     assert path, f"no .glb/.gltf in {UAL}"
@@ -830,6 +855,8 @@ def import_walk_clips(arm):
     flat = [i for i, v in enumerate(src.data.bones["root"].matrix_local.to_3x3().transposed()) if abs(v.z) < 0.5]
     for name, wanted in (("Walk", ("walk_loop", "walk")), ("Run", ("jog_fwd_loop", "sprint_loop", "run"))):
         act = pulled[next(w for w in wanted if w in pulled)].copy()
+        if name in bpy.data.actions:  # the library's clip replaces the built-in one
+            bpy.data.actions.remove(bpy.data.actions[name])
         act.name, act.use_fake_user = name, True
         for layer in act.layers:
             for strip in layer.strips:
